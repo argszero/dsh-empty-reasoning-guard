@@ -1,0 +1,33 @@
+{
+  "name": "@argszero/dsh-empty-reasoning-guard",
+  "description": "Drop whitespace-only reasoning blocks from a dsh model stream. `BlockAssembler` creates a block on `block-start` and `assemble()` turns it into `{type:'reasoning', text:''}`; `blocks()` never drops it, so a provider that opens a thinking block and closes it without a delta leaves an empty reasoning block at the end of the assembled message. Consumers that read `blocks().at(-1)` assume the last block is the answer: `auto-review` asserts \"zero or more reasoning blocks followed by exactly one text block\" (`readDecision`, packages/experimental/auto-review/src/index.ts:665-669), so one empty trailing block makes a correct, byte-perfect decision unusable and the reviewed tool call is refused — 48 of 60 reviewed calls on the gateway that closes its stream this way. This plugin filters the chunk stream itself: a reasoning block is buffered while it is still whitespace-only and dropped when it closes without content; buffering stops at the first non-whitespace delta. Because dropping a block moves the replay envelope out of alignment — and the assembler discards a mismatched envelope, losing every block's replay metadata, not just the dropped one — the terminal `finish` chunk is rewritten to remove the same position. Zero runtime dependencies, fail-open, `mode:'off'` mounts nothing.",
+  "version": "0.1.0",
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/types/index.d.ts", "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["lib/**/*.js", "lib/types/**/*.d.ts", "cordis.patch.yml", "README.md", "LICENSE"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/argszero/dsh-empty-reasoning-guard.git" },
+  "homepage": "https://github.com/argszero/dsh-empty-reasoning-guard#readme",
+  "bugs": { "url": "https://github.com/argszero/dsh-empty-reasoning-guard/issues" },
+  "keywords": ["cordis", "deepseek-harness", "dsh", "plugin", "llm", "reasoning", "auto-review"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "peerDependencies": { "@deepseek-ai/cordis": "^4.2.0" },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\"",
+    "prepublishOnly": "tsc"
+  },
+  "engines": { "node": "^22.19 || >=24" }
+}

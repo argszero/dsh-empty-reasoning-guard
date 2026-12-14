@@ -1,0 +1,18 @@
+# The @argszero/dsh-empty-reasoning-guard bundle patch.
+#
+# A provider may open a reasoning block and close it without emitting a single
+# delta. The assembler still turns that into `{ type: 'reasoning', text: '' }`,
+# and `blocks()` keeps it, so the assembled message ends with an empty thinking
+# block instead of the answer. `auto-review` reads `blocks().at(-1)`, requires it
+# to be the single text block, and refuses the reviewed tool call.
+#
+# This plugin needs no configuration: it filters the model chunk stream and
+# removes a reasoning block that closes without content. Mounted, it starts
+# working at the next model request.
+#
+# To watch without changing anything, set `mode: report`. To widen it past
+# auto-review, set `purposes: '*'`.
+
+- insert:
+    - id: empty-reasoning-guard
+      name: '@argszero/dsh-empty-reasoning-guard'
